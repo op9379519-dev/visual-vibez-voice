@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0F12" />
+  <meta name="description" content="Visual Vibez Voice — Hindi और Gujarati के लिए तेज़ मोबाइल वॉइसओवर स्टूडियो। Google AI Studio Gemini 3.8 Flash TTS पर आधारित।" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vibez Voice" />
+
+  <title>Visual Vibez Voice — Hindi &amp; Gujarati Voiceover Studio</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="Visual Vibez Voice" class="brand-icon" width="40" height="40" />
+        <div class="brand-text">
+          <h1>Visual Vibez Voice</h1>
+          <span class="model-tag">gemini-3.8-flash-tts</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="usage-pill" class="usage-pill" type="button" title="आज के अनुमानित API calls (Free Tier: ~10/दिन)">
+          <span class="usage-dot" aria-hidden="true"></span>
+          <span id="usage-text">0/10</span>
+        </button>
+        <button id="open-settings-btn" class="icon-btn" type="button" aria-label="Settings खोलें">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span id="key-dot" class="key-indicator" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="studio-main">
+      <!-- Missing API Key Prompt Strip -->
+      <section id="no-key-strip" class="no-key-strip" aria-live="polite" hidden>
+        <div class="no-key-copy">
+          <strong>API Key अभी सेट नहीं है</strong>
+          <span>अपनी Google AI Studio Key जोड़ें — सिर्फ़ फ़ोन में सेव रहेगी</span>
+        </div>
+        <button id="strip-open-settings" class="btn-small-accent" type="button">Key डालें</button>
+      </section>
+
+      <!-- Install PWA Prompt -->
+      <section id="install-strip" class="install-strip" hidden>
+        <div class="no-key-copy">
+          <strong>फ़ोन में ऐप इंस्टॉल करें</strong>
+          <span>एक टैप में होम स्क्रीन से तेज़ खोलें</span>
+        </div>
+        <button id="install-pwa-btn" class="btn-small-neutral" type="button">Install</button>
+      </section>
+
+      <!-- Clear Hindi Error Alert -->
+      <section id="error-banner" class="error-banner" role="alert" aria-live="assertive" hidden>
+        <div class="error-head">
+          <svg class="error-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div class="error-content">
+            <h2 id="error-title">त्रुटि</h2>
+            <p id="error-message"></p>
+          </div>
+          <button id="error-close-btn" class="error-dismiss" type="button" aria-label="संदेश बंद करें">×</button>
+        </div>
+        <div class="error-actions">
+          <button id="error-settings-btn" class="btn-error-action" type="button" hidden>Settings खोलें</button>
+          <button id="error-retry-btn" class="btn-error-action" type="button" hidden>दोबारा कोशिश करें</button>
+          <a id="error-quota-link" class="btn-error-link" href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener noreferrer" hidden>AI Studio लिमिट देखें ↗</a>
+        </div>
+        <details id="error-details-wrap" class="error-details" hidden>
+          <summary>तकनीकी जानकारी देखें</summary>
+          <code id="error-raw"></code>
+        </details>
+      </section>
+
+      <!-- Script Box Card -->
+      <section class="panel" aria-labelledby="script-heading">
+        <div class="panel-header">
+          <label id="script-heading" for="script-input" class="section-label">स्क्रिप्ट लिखें / पेस्ट करें</label>
+          <span id="script-lang-badge" class="lang-badge">Hindi / Gujarati</span>
+        </div>
+
+        <div class="quick-chips" role="toolbar" aria-label="स्क्रिप्ट शॉर्टकट">
+          <button id="sample-hi-btn" class="chip-btn" type="button">हिंदी</button>
+          <button id="sample-gu-btn" class="chip-btn" type="button">ગુજરાતી</button>
+          <button id="paste-btn" class="chip-btn" type="button">Paste</button>
+          <button id="clear-btn" class="chip-btn chip-danger" type="button">Clear</button>
+        </div>
+
+        <textarea
+          id="script-input"
+          class="script-textarea"
+          rows="6"
+          spellcheck="false"
+          placeholder="यहाँ हिंदी या ગુજરાતી स्क्रिप्ट लिखें... लंबी स्क्रिप्ट अपने-आप टुकड़ों में बनकर एक फाइल में जुड़ जाएगी।"
+        ></textarea>
+
+        <div class="vocal-tags-row" aria-label="Expressive vocal tags">
+          <span class="tags-hint">भाव टैग:</span>
+          <button type="button" class="tag-pill" data-tag="<short pause>">+ Pause</button>
+          <button type="button" class="tag-pill" data-tag="<laugh>">+ Laugh</button>
+          <button type="button" class="tag-pill" data-tag="<sigh>">+ Sigh</button>
+          <button type="button" class="tag-pill" data-tag="<breath>">+ Breath</button>
+        </div>
+
+        <div class="stats-bar" aria-live="polite">
+          <div class="stat-item"><strong id="char-count">0</strong> अक्षर</div>
+          <div class="stat-sep">•</div>
+          <div class="stat-item"><strong id="word-count">0</strong> शब्द</div>
+          <div class="stat-sep">•</div>
+          <div class="stat-item"><strong id="est-duration">~00:00</strong></div>
+          <div class="stat-sep">•</div>
+          <div id="chunk-stat" class="stat-item"><strong id="chunk-count">0</strong> टुकड़ा</div>
+        </div>
+        <p id="chunk-notice" class="chunk-notice" hidden></p>
+      </section>
+
+      <!-- Voice Dropdown + Preview -->
+      <section class="panel" aria-labelledby="voice-heading">
+        <div class="panel-header">
+          <label id="voice-heading" for="voice-select" class="section-label">आवाज़ चुनें (Voice)</label>
+          <span id="preview-status-badge" class="cache-badge">1 API call</span>
+        </div>
+
+        <div class="voice-row">
+          <div class="select-wrap">
+            <select id="voice-select" class="voice-select" aria-label="Voice चुनें"></select>
+            <svg class="select-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+          <button id="preview-voice-btn" class="btn-preview" type="button" aria-label="आवाज़ का preview सुनें">
+            <svg id="preview-icon-play" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <span id="preview-btn-text">सुनें</span>
+          </button>
+        </div>
+
+        <div class="voice-meta-row">
+          <span id="voice-note" class="voice-note">Energetic • Reels &amp; Funny</span>
+          <div class="preview-lang-toggle" role="group" aria-label="Preview भाषा">
+            <button type="button" class="mini-seg active" data-plang="hi" id="plang-hi">HI</button>
+            <button type="button" class="mini-seg" data-plang="gu" id="plang-gu">GU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Style Selector -->
+      <section class="panel" aria-labelledby="style-heading">
+        <div class="panel-header">
+          <span id="style-heading" class="section-label">स्टाइल चुनें (Style)</span>
+          <span class="subtle-hint">Verbatim safe</span>
+        </div>
+
+        <div id="style-grid" class="style-grid" role="radiogroup" aria-labelledby="style-heading"></div>
+
+        <details class="custom-style-details">
+          <summary>कस्टम स्टाइल निर्देश बदलें (Optional)</summary>
+          <textarea
+            id="custom-style-input"
+            class="custom-style-input"
+            rows="2"
+            placeholder="खाली छोड़ने पर ऊपर वाला Style अपने-आप लगेगा (जैसे: cheerful gujarati host, smiling warmly)..."
+          ></textarea>
+          <p class="field-help">यह निर्देश <code>speech_metadata.style</code> में जाता है, इसलिए AI इसे बोलकर नहीं पढ़ेगा।</p>
+        </details>
+      </section>
+
+      <!-- Speed Control -->
+      <section class="panel" aria-labelledby="speed-heading">
+        <div class="panel-header">
+          <label id="speed-heading" for="speed-slider" class="section-label">स्पीड कंट्रोल (Speed)</label>
+          <span id="speed-readout" class="speed-badge">1.00×</span>
+        </div>
+
+        <input id="speed-slider" class="speed-slider" type="range" min="0.70" max="1.60" step="0.05" value="1.00" />
+
+        <div class="speed-presets" role="group" aria-label="Speed presets">
+          <button type="button" class="preset-btn" data-speed="0.85">0.85×</button>
+          <button type="button" class="preset-btn active" data-speed="1.00">1.0×</button>
+          <button type="button" class="preset-btn" data-speed="1.15">1.15×</button>
+          <button type="button" class="preset-btn" data-speed="1.30">1.3×</button>
+        </div>
+        <p class="field-help">आवाज़ बनने के बाद भी स्पीड बदल सकते हैं — Play और Download दोनों में लागू होगा (0 extra API call).</p>
+      </section>
+
+      <!-- Multi-Chunk Queue Progress -->
+      <section id="chunk-progress-panel" class="panel progress-panel" aria-live="polite" hidden>
+        <div class="panel-header">
+          <span class="section-label">टुकड़ों की प्रगति (Chunks)</span>
+          <span id="progress-summary" class="speed-badge">0 / 0</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-bar-fill" class="progress-fill"></div>
+        </div>
+        <p id="progress-status-text" class="progress-status">तैयार...</p>
+        <div id="chunk-list" class="chunk-list"></div>
+        <button id="resume-chunks-btn" class="btn-secondary-wide" type="button" hidden>
+          बचे हुए टुकड़े जारी रखें (Resume)
+        </button>
+      </section>
+
+      <!-- Audio Player & Download Card -->
+      <section id="player-panel" class="panel player-panel" aria-live="polite" hidden>
+        <div class="panel-header">
+          <span class="section-label">तैयार वॉइसओवर</span>
+          <span id="audio-meta-badge" class="cache-badge cache-ready">WAV • 24 kHz</span>
+        </div>
+
+        <div class="waveform-box" id="waveform-box" title="कहीं भी टैप करके आगे/पीछे जाएँ">
+          <canvas id="waveform-canvas" height="68"></canvas>
+        </div>
+
+        <div class="time-row">
+          <span id="current-time">00:00</span>
+          <span id="player-speed-note" class="subtle-hint">Speed 1.00×</span>
+          <span id="total-time">00:00</span>
+        </div>
+
+        <div class="transport-row">
+          <button id="skip-back-btn" class="btn-skip" type="button" aria-label="5 सेकंड पीछे">−5s</button>
+          <button id="play-pause-btn" class="btn-play-main" type="button">
+            <svg id="play-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <svg id="pause-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" hidden>
+              <rect x="6" y="4" width="4.5" height="16" rx="1"></rect>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect>
+            </svg>
+            <span id="play-btn-label">Play करें</span>
+          </button>
+          <button id="skip-fwd-btn" class="btn-skip" type="button" aria-label="5 सेकंड आगे">+5s</button>
+        </div>
+
+        <div class="download-row">
+          <button id="download-mp3-btn" class="btn-download btn-dl-mp3" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>MP3 डाउनलोड</span>
+          </button>
+          <button id="download-wav-btn" class="btn-download btn-dl-wav" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>WAV डाउनलोड</span>
+          </button>
+        </div>
+
+        <button id="share-audio-btn" class="btn-share-wide" type="button" hidden>
+          VN / CapCut / WhatsApp पर Share करें
+        </button>
+
+        <p id="export-status" class="export-status" hidden></p>
+      </section>
+
+      <footer class="app-footer">
+        <p>Sirf Google AI Studio API • Key सिर्फ़ आपके फ़ोन में सेव</p>
+      </footer>
+    </main>
+
+    <!-- Sticky Bottom Generate Bar -->
+    <div class="bottom-bar">
+      <button id="generate-btn" class="btn-generate" type="button">
+        <svg id="gen-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+        <span id="gen-spinner" class="spinner" aria-hidden="true" hidden></span>
+        <span id="generate-btn-label">वॉइसओवर बनाएँ</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings Modal / Bottom Sheet -->
+  <div id="settings-backdrop" class="sheet-backdrop" hidden>
+    <div id="settings-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="settings-title">Settings और API Key</h2>
+        <button id="close-settings-btn" class="icon-btn" type="button" aria-label="Settings बंद करें">×</button>
+      </div>
+
+      <div class="sheet-body">
+        <!-- API Key Section -->
+        <div class="sheet-section">
+          <label for="api-key-input" class="section-label">Google AI Studio API Key</label>
+          <div class="key-input-row">
+            <input
+              id="api-key-input"
+              class="text-input mono-input"
+              type="password"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="AIza... यहाँ पेस्ट करें"
+            />
+            <button id="toggle-key-vis-btn" class="btn-input-side" type="button" aria-label="Key दिखाएँ/छुपाएँ">Show</button>
+          </div>
+          <p class="field-help privacy-note">
+            🔒 आपकी Key <strong>सिर्फ़ आपके फ़ोन</strong> (localStorage) में सेव होती है। न यह कोड में लिखी है, न किसी सर्वर पर जाती है — सीधे Google AI Studio को भेजी जाती है।
+          </p>
+          <div class="sheet-btn-row">
+            <button id="save-key-btn" class="btn-small-accent flex-1" type="button">Key सेव करें</button>
+            <button id="test-key-btn" class="btn-small-neutral flex-1" type="button">Test Key</button>
+            <button id="clear-key-btn" class="btn-small-danger" type="button">हटाएँ</button>
+          </div>
+          <p id="key-test-status" class="key-test-status" hidden></p>
+          <a class="guide-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">
+            Google AI Studio से Free API Key बनाएँ ↗
+          </a>
+        </div>
+
+        <!-- Chunking & Free Tier Safety -->
+        <div class="sheet-section">
+          <span class="section-label">लम्बी स्क्रिप्ट और Free Tier सेटिंग्स</span>
+
+          <div class="setting-field">
+            <label for="chunk-size-select">टुकड़े का साइज़ (Chunk Size)</label>
+            <select id="chunk-size-select" class="text-input">
+              <option value="1500">1,500 अक्षर (छोटे टुकड़े)</option>
+              <option value="3000" selected>3,000 अक्षर (Best • कम calls)</option>
+              <option value="4500">4,500 अक्षर (सबसे कम calls)</option>
+            </select>
+          </div>
+
+          <div class="setting-field">
+            <label for="rpm-delay-select">टुकड़ों के बीच इंतज़ार (RPM Safety)</label>
+            <select id="rpm-delay-select" class="text-input">
+              <option value="21" selected>21 सेकंड (Free Tier सेफ)</option>
+              <option value="5">5 सेकंड (तेज़)</option>
+              <option value="0">0 सेकंड (Paid Tier के लिए)</option>
+            </select>
+          </div>
+
+          <div class="setting-field">
+            <label for="chunk-gap-select">जोड़ते समय हल्का गैप</label>
+            <select id="chunk-gap-select" class="text-input">
+              <option value="0">0 ms (लगातार)</option>
+              <option value="250" selected>250 ms (स्वाभाविक विराम)</option>
+              <option value="500">500 ms (लंबा विराम)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Extended Voice Library -->
+        <div class="sheet-section">
+          <span class="section-label">Extended / Custom AI Studio Voices</span>
+          <p class="field-help">AI Studio में बनाई अपनी custom voices या Extended Library (2,000+ आवाज़ें) लोड करें।</p>
+          <div class="key-input-row">
+            <input id="voice-search-input" class="text-input" type="text" placeholder="जैसे: narrator, Hindi, Gujarati..." />
+            <button id="load-voices-btn" class="btn-small-neutral" type="button">Load</button>
+          </div>
+          <p id="voices-load-status" class="key-test-status" hidden></p>
+        </div>
+
+        <!-- Usage & Cache -->
+        <div class="sheet-section">
+          <span class="section-label">आज का उपयोग और कैश</span>
+          <div class="usage-summary-row">
+            <div>
+              <strong id="settings-usage-count">0</strong> / 10 अनुमानित Free calls आज
+              <div class="tiny-muted">रीसेट: दोपहर ~12:30–1:30 IST (Midnight PT)</div>
+            </div>
+            <button id="reset-usage-btn" class="btn-small-neutral" type="button">Reset</button>
+          </div>
+          <div class="usage-summary-row mt-8">
+            <div>
+              <strong id="cached-previews-count">0</strong> Voice previews फ़ोन में सेव
+              <div class="tiny-muted">दोबारा सुनने पर 0 API call लगती है</div>
+            </div>
+            <button id="clear-cache-btn" class="btn-small-neutral" type="button">Clear</button>
+          </div>
+        </div>
+
+        <!-- PWA Install Guide -->
+        <div class="sheet-section info-box">
+          <span class="section-label">फ़ोन पर ऐप की तरह कैसे जोड़ें?</span>
+          <ul class="steps-list">
+            <li><strong>Android (Chrome):</strong> ऊपर ⋮ मेन्यू दबाएँ → <em>Add to Home screen / Install app</em></li>
+            <li><strong>iPhone (Safari):</strong> नीचे Share बटन दबाएँ → <em>Add to Home Screen</em></li>
+            <li><strong>Model:</strong> <code>gemini-3.8-flash-tts</code> (v1beta/interactions)</li>
+            <li><strong>Free Tier लिमिट:</strong> ~3/मिनट (RPM) • 10K टोकन/मिनट • ~10/दिन (RPD)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Hidden audio element -->
+  <audio id="audio-player" preload="auto"></audio>
+
+  <script src="./vendor/lame.min.js"></script>
+  <script src="./js/voices.js"></script>
+  <script src="./js/chunker.js"></script>
+  <script src="./js/cache.js"></script>
+  <script src="./js/gemini-api.js"></script>
+  <script src="./js/audio-engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
